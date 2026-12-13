@@ -21,6 +21,8 @@
           box-shadow:0 3px 0 #f3d9c8; }
   .tile img { width:100%; max-width:150px; border-radius:14px; display:block; margin:0 auto 8px; }
   .tile .star { position:absolute; top:6px; right:10px; font-size:20px; }
+  .tile .spk { margin-top:8px; }
+  header .spk { margin-top:8px; }
   .card { background:#fff; border:3px solid #f3d9c8; border-radius:24px; padding:18px 16px; margin-top:12px; }
   .card img.main { width:100%; max-width:380px; display:block; margin:0 auto; border-radius:18px; }
   .nameRow { display:flex; align-items:center; justify-content:center; gap:10px; margin-top:12px; }
@@ -34,7 +36,7 @@
   .point .spk { margin-left:auto; flex:none; }
   button.spk { background:#ffe3ec; border:2px solid #f5b8c9; color:#c94f6d; border-radius:999px;
                font-size:14px; font-weight:bold; padding:6px 12px; cursor:pointer; font-family:inherit; }
-  .btnRow { display:flex; gap:10px; margin-top:18px; }
+  .btnRow { display:flex; gap:10px; margin-top:18px; align-items:center; }
   button.big { flex:1; font-size:18px; font-weight:bold; font-family:inherit; border-radius:999px;
                padding:14px 8px; cursor:pointer; border:3px solid #f3d9c8; background:#fff; color:#8a5a44; }
   button.big.primary { background:#ff8fab; border-color:#ff8fab; color:#fff; box-shadow:0 4px 0 #e56b8c; }
@@ -56,6 +58,7 @@
 <body>
 <header>
   <h1>さめちゃんと しまちゃんの<br>からだのしくみ</h1>
+  <button class="spk" onclick="speak('さめちゃんと しまちゃんの からだのしくみ')">🔊 よんで</button>
 </header>
 <main>
   <div id="viewHome">
@@ -123,14 +126,15 @@ function showView(v) {
 }
 
 function renderHome() {
-  document.getElementById('progress').textContent = 'おぼえた：' + learned.length + '／28' + (learned.length ? ' ⭐' : '');
+  document.getElementById('progress').innerHTML = 'おぼえた：' + learned.length + '／28' + (learned.length ? ' ⭐' : '')
+    + ' ' + spkBtn('おぼえたのは ' + learned.length + 'こ、ぜんぶで 28こ');
   let h = '';
   GROUPS.forEach(function (g) {
     h += '<h2 class="group">' + g.titleHtml + ' ' + spkBtn(g.titleSpeak) + '</h2><div class="grid">';
     ENTRIES.filter(function (e) { return e.group === g.id; }).forEach(function (e) {
       h += '<div class="tile" onclick="openLearn(\'' + e.id + '\')">'
          + (isLearned(e.id) ? '<span class="star">⭐</span>' : '')
-         + '<img src="' + IMG[e.id] + '" alt="">' + e.name.html + '</div>';
+         + '<img src="' + IMG[e.id] + '" alt=""><div>' + e.name.html + '</div>' + spkBtn(e.name.speak) + '</div>';
     });
     h += '</div>';
   });
@@ -152,8 +156,8 @@ function openLearn(id) {
        + '<div class="spk">' + spkBtn(p.t.speak + '。' + p.b.speak) + '</div></div>';
   });
   h += '<div class="btnRow"><button class="big" onclick="speak(\'' + allSpeak.replace(/'/g,"\\'") + '\')">🔊 ぜんぶ よんで</button></div>'
-     + '<div class="btnRow"><button class="big" onclick="goHome()">🏠 もどる</button>'
-     + '<button class="big primary" onclick="startQuiz()">クイズへ ▶</button></div></div>';
+     + '<div class="btnRow"><button class="big" onclick="goHome()">🏠 もどる</button>' + spkBtn('もどる')
+     + '<button class="big primary" onclick="startQuiz()">クイズへ ▶</button>' + spkBtn('クイズへ') + '</div></div>';
   document.getElementById('viewLearn').innerHTML = h;
   showView('Learn');
 }
@@ -164,13 +168,14 @@ function renderQuiz() {
   const q = cur.quiz[qIdx];
   qChoices = shuffle(q.choices.slice());
   let h = '<div class="card">'
-    + '<div class="qhead">もんだい ' + (qIdx + 1) + ' / ' + cur.quiz.length + '</div>'
+    + '<div class="qhead">もんだい ' + (qIdx + 1) + ' / ' + cur.quiz.length + ' '
+    + spkBtn('もんだい ' + (qIdx + 1) + '、ぜんぶで ' + cur.quiz.length + 'もん') + '</div>'
     + '<div class="qtext"><span>' + q.q.html + '</span>' + spkBtn(q.q.speak) + '</div>';
   qChoices.forEach(function (c, i) {
-    h += '<button class="choice" id="choice' + i + '" onclick="answer(' + i + ')"><span>' + c.html + '</span>' + spkBtn(c.speak) + '</button>';
+    h += '<div class="choice" id="choice' + i + '" role="button" tabindex="0" onclick="answer(' + i + ')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();answer(' + i + ');}"><span>' + c.html + '</span>' + spkBtn(c.speak) + '</div>';
   });
   h += '<div class="feedback" id="feedback"></div>'
-     + '<div class="btnRow"><button class="big" onclick="openLearn(\'' + cur.id + '\')">◀ もどる</button></div></div>';
+     + '<div class="btnRow"><button class="big" onclick="openLearn(\'' + cur.id + '\')">◀ もどる</button>' + spkBtn('もどる') + '</div></div>';
   document.getElementById('viewQuiz').innerHTML = h;
 }
 function answer(i) {
@@ -178,7 +183,7 @@ function answer(i) {
   const fb = document.getElementById('feedback');
   if (c.ok) {
     document.getElementById('choice' + i).classList.add('correct');
-    fb.textContent = '⭕ せいかい！';
+    fb.innerHTML = '⭕ せいかい！ ' + spkBtn('せいかい！');
     speak('せいかい！');
     qCorrect++;
     setTimeout(function () {
@@ -188,7 +193,7 @@ function answer(i) {
     }, 1100);
   } else {
     document.getElementById('choice' + i).classList.add('wrong');
-    fb.textContent = '❌ ざんねん、もういちど！';
+    fb.innerHTML = '❌ ざんねん、もういちど！ ' + spkBtn('ざんねん、もういちど！');
     speak('ざんねん、もういちど！');
   }
 }
@@ -196,7 +201,7 @@ function finishQuiz() {
   if (!isLearned(cur.id)) { learned.push(cur.id); saveLearned(); }
   const msg = 'やったね！ ' + cur.name.speak + 'を おぼえたよ！';
   document.getElementById('viewQuiz').innerHTML = '<div class="card"><div class="done">⭐<br>' + msg + ' ' + spkBtn(msg) + '</div>'
-    + '<div class="btnRow"><button class="big primary" onclick="goHome()">🏠 ホームへ</button></div></div>';
+    + '<div class="btnRow"><button class="big primary" onclick="goHome()">🏠 ホームへ</button>' + spkBtn('ホームへ') + '</div></div>';
   speak(msg);
 }
 function goHome() { renderHome(); showView('Home'); }
